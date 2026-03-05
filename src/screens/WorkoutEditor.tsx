@@ -313,7 +313,8 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({ workout, onSave, onCancel
       restTime: 60,
       libraryId: libEx.id,
       gifUrl: libEx.gifUrl,
-      targetMuscles: [libEx.target]
+      targetMuscles: [libEx.target],
+      instructions: libEx.instructions,
     };
     setExercises([...exercises, newExercise]);
     setShowLibrary(false);

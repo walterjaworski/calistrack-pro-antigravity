@@ -14,14 +14,16 @@ const WorkoutExecution: React.FC<WorkoutExecutionProps> = ({ workout, onFinish }
   const [timeLeft, setTimeLeft] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [hasMediaError, setHasMediaError] = useState(false);
+  const [showInstructions, setShowInstructions] = useState(true);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
 
   const currentExercise = workout.exercises[currentIndex];
   const nextExercise = workout.exercises[currentIndex + 1];
 
-  // Reset error state when exercise changes
+  // Reset error and instructions state when exercise changes
   useEffect(() => {
     setHasMediaError(false);
+    setShowInstructions(true);
   }, [currentIndex]);
 
   // Wake Lock & Fullscreen Logic
@@ -74,7 +76,7 @@ const WorkoutExecution: React.FC<WorkoutExecutionProps> = ({ workout, onFinish }
   useEffect(() => {
     if (currentExercise.type === 'time' && !isResting) {
       setTimeLeft(currentExercise.duration || 30);
-      setIsActive(true);
+      setIsActive(false); // Wait for user to press play
     }
   }, [currentIndex, isResting]);
 
@@ -199,13 +201,30 @@ const WorkoutExecution: React.FC<WorkoutExecutionProps> = ({ workout, onFinish }
                   <p className="status-label">EXERCÍCIO {currentIndex + 1} DE {workout.exercises.length}</p>
                   <h1 className="exercise-title">{currentExercise.name}</h1>
 
-                  <div className="focus-value">
-                    {currentExercise.type === 'time' ? (
-                      <h2 className="large-timer">{formatTime(timeLeft)}</h2>
-                    ) : (
+                  {/* Instruction panel — visible before exercise starts */}
+                  {showInstructions && currentExercise.instructions && (
+                    <div className="instruction-panel">
+                      <p className="instruction-text">{currentExercise.instructions}</p>
+                    </div>
+                  )}
+
+                  {/* Counter / timer — visible when instructions are hidden */}
+                  {!showInstructions && (
+                    <div className="focus-value">
+                      {currentExercise.type === 'time' ? (
+                        <h2 className="large-timer">{formatTime(timeLeft)}</h2>
+                      ) : (
+                        <h2 className="reps-count">{currentExercise.reps} <span className="reps-label">REPS</span></h2>
+                      )}
+                    </div>
+                  )}
+
+                  {/* When instructions shown and type=reps, preview reps count */}
+                  {showInstructions && currentExercise.type === 'reps' && (
+                    <div className="focus-value" style={{ opacity: 0.4 }}>
                       <h2 className="reps-count">{currentExercise.reps} <span className="reps-label">REPS</span></h2>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </>
             )}
@@ -221,11 +240,11 @@ const WorkoutExecution: React.FC<WorkoutExecutionProps> = ({ workout, onFinish }
           </button>
 
           {currentExercise.type === 'time' || isResting ? (
-            <button onClick={() => setIsActive(!isActive)} className="play-pause-btn">
+            <button onClick={() => { setShowInstructions(false); setIsActive(!isActive); }} className="play-pause-btn">
               {isActive ? <Pause size={36} fill="white" /> : <Play size={36} fill="white" style={{ marginLeft: 4 }} />}
             </button>
           ) : (
-            <button onClick={startRest} className="complete-btn">
+            <button onClick={() => { setShowInstructions(false); startRest(); }} className="complete-btn">
               <Check size={40} />
             </button>
           )}
@@ -314,8 +333,22 @@ const WorkoutExecution: React.FC<WorkoutExecutionProps> = ({ workout, onFinish }
         .exercise-title {
             font-size: 32px;
             font-weight: 900;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
             line-height: 1.1;
+        }
+        .instruction-panel {
+            background: rgba(79, 70, 229, 0.08);
+            border: 1px solid rgba(79, 70, 229, 0.25);
+            border-left: 3px solid var(--primary);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+        .instruction-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin: 0;
         }
         .large-timer {
             font-size: 80px;

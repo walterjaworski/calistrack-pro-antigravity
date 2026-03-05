@@ -12,6 +12,7 @@ export interface Exercise {
   videoUrl?: string; // YouTube or other video link
   gifUrl?: string; // URL for library GIFs
   targetMuscles?: string[];
+  instructions?: string; // Exercise instructions shown before starting
 }
 
 export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Sunday, 1 = Monday, ...

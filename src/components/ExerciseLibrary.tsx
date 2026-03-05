@@ -11,6 +11,7 @@ interface ExerciseLibraryProps {
 
 const ExerciseListItem = ({ ex, onSelect }: { ex: ExerciseLibraryItem, onSelect: (ex: ExerciseLibraryItem) => void }) => {
   const [hasError, setHasError] = useState(false);
+  const showPlaceholder = !ex.gifUrl || hasError;
 
   return (
     <motion.div
@@ -19,7 +20,7 @@ const ExerciseListItem = ({ ex, onSelect }: { ex: ExerciseLibraryItem, onSelect:
       onClick={() => onSelect(ex)}
     >
       <div className="exercise-preview">
-        {!hasError ? (
+        {!showPlaceholder ? (
           <img
             src={ex.gifUrl}
             alt={ex.name}
@@ -36,6 +37,9 @@ const ExerciseListItem = ({ ex, onSelect }: { ex: ExerciseLibraryItem, onSelect:
       <div className="exercise-info">
         <h3>{ex.name}</h3>
         <p>{ex.bodyPart} • {ex.equipment}</p>
+        {ex.instructions && (
+          <p className="exercise-hint">{ex.instructions}</p>
+        )}
       </div>
       <div className="add-action">
         <Plus size={20} />
@@ -294,6 +298,18 @@ const ExerciseLibrary: React.FC<ExerciseLibraryProps> = ({ onSelect, onClose }) 
           font-size: 13px;
           color: #888;
           text-transform: capitalize;
+        }
+        .exercise-hint {
+          margin: 4px 0 0 !important;
+          font-size: 11px !important;
+          color: #666 !important;
+          font-style: italic;
+          text-transform: none !important;
+          line-height: 1.4;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
         }
         .add-action {
           color: #4f46e5;
