@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CalisTrack</title>
+  <meta name="description" content="Modern calisthenics workout tracker" />
+  <meta name="theme-color" content="#0d0d0d" />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" href="/pwa-192x192.png" />
+  <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CalisTrack" />
+  <meta property="og:description" content="Modern calisthenics workout tracker" />
+  <meta property="og:image" content="/pwa-512x512.png" />
+  <style>
+    body {
+      margin: 0;
+      background-color: #0d0d0d;
+    }
+
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background-color: #0d0d0d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+    }
+
+    #splash-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    #splash-logo {
+      width: 140px;
+      height: 140px;
+      border-radius: 32px;
+      margin-bottom: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: scale(0.6);
+      animation: logoEntrance 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    #splash-name {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: white;
+      letter-spacing: -0.05em;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: nameEntrance 1s cubic-bezier(0.23, 1, 0.32, 1) 0.8s forwards;
+    }
+
+    @keyframes logoEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(0.6) rotate(-10deg);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    @keyframes nameEntrance {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="splash-screen">
+    <div id="splash-content">
+      <img id="splash-logo" src="/pwa-192x192.png" alt="CalisTrack Logo" />
+      <div id="splash-name">CalisTrack</div>
+    </div>
+  </div>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+  <script>
+    (function () {
+      const splash = document.getElementById('splash-screen');
+      const startAt = Date.now();
+      const minDuration = 3000; // 3 seconds minimum
+
+      function hideSplash() {
+        const now = Date.now();
+        const elapsed = now - startAt;
+        const remaining = Math.max(0, minDuration - elapsed);
+
+        setTimeout(() => {
+          splash.style.opacity = '0';
+          splash.style.visibility = 'hidden';
+          setTimeout(() => splash.remove(), 800);
+        }, remaining);
+      }
+
+      if (document.readyState === 'complete') {
+        hideSplash();
+      } else {
+        window.addEventListener('load', hideSplash);
+        // Fallback in case load event is missed or takes too long
+        setTimeout(hideSplash, 6000);
+      }
+    })();
+  </script>
+</body>
+
+</html>
